@@ -1,23 +1,353 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/hexid-manage/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HEXID MAPPING</title>
-    <meta name="description" content="Donnons vie à vos façades." />
-    <script>
-      (function () {
-        var redirect = sessionStorage.redirect;
-        delete sessionStorage.redirect;
-        if (redirect && redirect !== location.href) {
-          history.replaceState(null, null, redirect);
-        }
-      })();
-    </script>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HEXID MAPPING</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="toast" class="alert alert-ok hidden" style="position:fixed;top:16px;right:16px;z-index:200;min-width:220px"></div>
+
+  <!-- LOGIN -->
+  <div id="login-screen" class="login-page">
+    <div class="login-card">
+      <div class="logo-big">HEXID MAPPING</div>
+      <div class="subtitle">Donnons vie à vos façades.</div>
+      <div id="login-error" class="alert alert-error hidden"></div>
+      <form id="login-form">
+        <div class="field">
+          <label class="label">Identifiant</label>
+          <input class="input" id="login-username" autocomplete="username" required placeholder="ethan.morgado" />
+        </div>
+        <div class="field">
+          <label class="label">Mot de passe</label>
+          <input class="input" id="login-password" type="password" autocomplete="current-password" required />
+        </div>
+        <button class="btn btn-primary" type="submit" style="width:100%;margin-top:8px">Connexion</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="app-screen" class="app hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo">HEXID MAPPING</div>
+        <div class="tag">Donnons vie à vos façades.</div>
+      </div>
+      <nav>
+        <a href="#" class="nav-item active" data-page="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Tableau de bord
+        </a>
+        <a href="#" class="nav-item" data-page="projects">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          Projets
+        </a>
+        <a href="#" class="nav-item" data-page="equipment">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          Matériel
+        </a>
+        <a href="#" class="nav-item" data-page="movements">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Sorties / Retours
+        </a>
+        <a href="#" class="nav-item" data-page="clients">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Clients
+        </a>
+        <a href="#" class="nav-item" data-page="admin">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Administration
+        </a>
+        <a href="#" class="nav-item" data-page="profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Mon profil
+        </a>
+        <a href="#" class="nav-item" data-page="legal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
+          Mentions légales
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="avatar" id="chip-avatar">?</div>
+          <div class="meta">
+            <div class="name" id="chip-name">—</div>
+            <div class="role" id="chip-role">—</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost" id="btn-logout" style="width:100%;color:#ccc;margin-top:8px">Déconnexion</button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <button type="button" class="btn btn-ghost menu-btn" id="menu-btn">☰</button>
+        <div class="display" id="page-title" style="font-size:16px">Tableau de bord</div>
+        <div></div>
+      </header>
+      <div class="content">
+
+        <!-- DASHBOARD -->
+        <section class="page" id="page-dashboard">
+          <h1 class="page-title">Tableau de bord</h1>
+          <p class="page-sub">Vue d’ensemble HEXID Mapping</p>
+          <div class="grid grid-3">
+            <div class="card stat"><div class="n" id="stat-projects">0</div><div class="l">Projets</div></div>
+            <div class="card stat"><div class="n" id="stat-clients">0</div><div class="l">Clients</div></div>
+            <div class="card stat"><div class="n" id="stat-equipment">0</div><div class="l">Matériel</div></div>
+          </div>
+          <div class="card card-pad" style="margin-top:16px">
+            Connecté en tant que <strong id="stat-user">—</strong>
+          </div>
+        </section>
+
+        <!-- PROJECTS -->
+        <section class="page hidden" id="page-projects">
+          <div class="toolbar">
+            <div>
+              <h1 class="page-title">Projets</h1>
+              <p class="page-sub">Gestion des prestations</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-new-project">+ Nouveau projet</button>
+          </div>
+          <div class="card table-wrap">
+            <table class="data">
+              <thead><tr><th>Réf.</th><th>Nom</th><th>Client</th><th>Statut</th><th></th></tr></thead>
+              <tbody id="projects-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- EQUIPMENT -->
+        <section class="page hidden" id="page-equipment">
+          <div class="toolbar">
+            <div>
+              <h1 class="page-title">Matériel</h1>
+              <p class="page-sub">Inventaire</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-new-eq">+ Ajouter</button>
+          </div>
+          <div class="grid grid-3" id="equipment-grid"></div>
+        </section>
+
+        <!-- MOVEMENTS -->
+        <section class="page hidden" id="page-movements">
+          <h1 class="page-title">Sorties / Retours</h1>
+          <p class="page-sub">Cases DÉCHARGÉ / RECHARGÉ et génération PDF A4</p>
+          <div class="card card-pad">
+            <div class="field">
+              <label class="label">Projet</label>
+              <select class="select" id="move-project"></select>
+            </div>
+            <div id="move-body"></div>
+          </div>
+        </section>
+
+        <!-- CLIENTS -->
+        <section class="page hidden" id="page-clients">
+          <div class="toolbar">
+            <div>
+              <h1 class="page-title">Clients</h1>
+              <p class="page-sub">Carnet clients</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-new-client">+ Nouveau client</button>
+          </div>
+          <div class="card table-wrap">
+            <table class="data">
+              <thead><tr><th>Nom</th><th>Entreprise</th><th>Contact</th><th></th></tr></thead>
+              <tbody id="clients-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ADMIN -->
+        <section class="page hidden" id="page-admin">
+          <div id="admin-root">
+            <h1 class="page-title">Administration</h1>
+            <p class="page-sub">Comptes utilisateurs (plan Spark)</p>
+            <div class="card card-pad" style="margin-bottom:20px">
+              <h2 style="font-size:15px;margin-bottom:12px">Créer un compte</h2>
+              <form id="new-user-form">
+                <div class="row">
+                  <div class="field"><label class="label">Identifiant</label><input class="input" id="new-username" required placeholder="prenom.nom" /></div>
+                  <div class="field"><label class="label">Nom affiché</label><input class="input" id="new-displayname" /></div>
+                </div>
+                <div class="row">
+                  <div class="field"><label class="label">Email</label><input class="input" type="email" id="new-email" required /></div>
+                  <div class="field"><label class="label">Mot de passe</label><input class="input" type="password" id="new-password" required minlength="6" /></div>
+                </div>
+                <div class="field">
+                  <label class="label">Rôle</label>
+                  <select class="select" id="new-role">
+                    <option value="member">Membre</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </div>
+                <button class="btn btn-primary" type="submit">Créer le compte</button>
+              </form>
+            </div>
+            <div class="card table-wrap">
+              <table class="data">
+                <thead><tr><th>Nom</th><th>Identifiant</th><th>Rôle</th><th>Statut</th><th></th></tr></thead>
+                <tbody id="admin-users"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PROFILE -->
+        <section class="page hidden" id="page-profile">
+          <h1 class="page-title">Mon profil</h1>
+          <p class="page-sub">Photo et informations</p>
+          <form id="profile-form" class="card card-pad" style="max-width:480px">
+            <div style="display:flex;gap:16px;align-items:center;margin-bottom:16px">
+              <div class="avatar" id="prof-avatar-fallback" style="width:72px;height:72px;font-size:18px">?</div>
+              <img id="prof-photo" class="hidden" style="width:72px;height:72px;border-radius:50%;object-fit:cover" alt="" />
+              <div>
+                <label class="btn btn-secondary btn-sm" style="cursor:pointer">
+                  Changer la photo
+                  <input type="file" id="prof-photo-input" accept="image/*" hidden />
+                </label>
+                <div style="font-size:11px;color:var(--muted);margin-top:6px">Sans Storage — image compressée</div>
+              </div>
+            </div>
+            <div class="field"><label class="label">Identifiant</label><input class="input" id="prof-username" disabled /></div>
+            <div class="field"><label class="label">Nom affiché</label><input class="input" id="prof-display" /></div>
+            <div class="field"><label class="label">Email</label><input class="input" id="prof-email" disabled /></div>
+            <div class="field"><label class="label">Téléphone</label><input class="input" id="prof-phone" /></div>
+            <div class="field"><label class="label">Fonction</label><input class="input" id="prof-function" placeholder="Technicien mapping…" /></div>
+            <button class="btn btn-primary" type="submit">Enregistrer</button>
+          </form>
+        </section>
+
+        <!-- LEGAL -->
+        <section class="page hidden" id="page-legal">
+          <h1 class="page-title">Mentions légales</h1>
+          <div class="card card-pad" style="max-width:720px;line-height:1.7">
+            <h2 style="font-size:15px;margin:16px 0 8px">Éditeur</h2>
+            <p style="color:var(--muted)">Application interne HEXID Mapping — « Donnons vie à vos façades. » Compléter raison sociale, SIRET, adresse.</p>
+            <h2 style="font-size:15px;margin:16px 0 8px">MadMapper</h2>
+            <p style="color:var(--muted)">L’usage de MadMapper est couvert par les licences / factures détenues par HEXID, selon le contrat de licence éditeur.</p>
+            <h2 style="font-size:15px;margin:16px 0 8px">Intelligence artificielle</h2>
+            <p style="color:var(--muted)">Certaines étapes peuvent s’appuyer sur des outils d’IA. Les contenus restent sous la responsabilité d’HEXID.</p>
+            <h2 style="font-size:15px;margin:16px 0 8px">SACEM</h2>
+            <p style="color:var(--muted)">Pour toute diffusion publique d’œuvres protégées, déclarations et rémunérations SACEM lorsque applicable.</p>
+            <h2 style="font-size:15px;margin:16px 0 8px">Données</h2>
+            <p style="color:var(--muted)">Hébergement Firebase (Google). Données réservées à la gestion interne.</p>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALS -->
+  <div id="client-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <strong id="client-modal-title">Client</strong>
+        <button type="button" class="btn btn-ghost" id="client-modal-close">✕</button>
+      </div>
+      <form id="client-form" class="modal-body">
+        <input type="hidden" id="client-id" />
+        <div class="field"><label class="label">Nom *</label><input class="input" id="client-name" required /></div>
+        <div class="field"><label class="label">Entreprise</label><input class="input" id="client-company" /></div>
+        <div class="row">
+          <div class="field"><label class="label">Email</label><input class="input" type="email" id="client-email" /></div>
+          <div class="field"><label class="label">Téléphone</label><input class="input" id="client-phone" /></div>
+        </div>
+        <div class="field"><label class="label">Adresse</label><input class="input" id="client-address" /></div>
+        <div class="field"><label class="label">Notes</label><textarea class="textarea" id="client-notes"></textarea></div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" type="submit">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="eq-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <strong id="eq-modal-title">Matériel</strong>
+        <button type="button" class="btn btn-ghost" id="eq-modal-close">✕</button>
+      </div>
+      <form id="eq-form" class="modal-body">
+        <input type="hidden" id="eq-id" />
+        <div class="field"><label class="label">Nom *</label><input class="input" id="eq-name" required /></div>
+        <div class="field"><label class="label">Référence</label><input class="input" id="eq-ref" /></div>
+        <div class="row">
+          <div class="field">
+            <label class="label">Catégorie</label>
+            <select class="select" id="eq-category">
+              <option value="video">Vidéo</option>
+              <option value="audio">Audio</option>
+              <option value="lumiere">Lumière</option>
+              <option value="structure">Structure</option>
+              <option value="informatique">Informatique</option>
+              <option value="autres">Autres</option>
+            </select>
+          </div>
+          <div class="field"><label class="label">Quantité</label><input class="input" type="number" min="1" id="eq-qty" value="1" /></div>
+        </div>
+        <div class="field"><label class="label">Notes</label><textarea class="textarea" id="eq-notes"></textarea></div>
+        <div class="modal-footer"><button class="btn btn-primary" type="submit">Enregistrer</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="project-modal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:640px">
+      <div class="modal-header">
+        <strong id="project-modal-title">Projet</strong>
+        <button type="button" class="btn btn-ghost" id="project-modal-close">✕</button>
+      </div>
+      <form id="project-form" class="modal-body">
+        <input type="hidden" id="project-id" />
+        <div class="field"><label class="label">Nom *</label><input class="input" id="project-name" required /></div>
+        <div class="row">
+          <div class="field"><label class="label">Référence</label><input class="input" id="project-ref" placeholder="HEX-2026-001" /></div>
+          <div class="field"><label class="label">Date</label><input class="input" type="date" id="project-date" /></div>
+        </div>
+        <div class="row">
+          <div class="field"><label class="label">Client</label><input class="input" id="project-client" /></div>
+          <div class="field">
+            <label class="label">Statut</label>
+            <select class="select" id="project-status">
+              <option value="brouillon">Brouillon</option>
+              <option value="devis_envoye">Devis envoyé</option>
+              <option value="confirme">Confirmé</option>
+              <option value="en_preparation">En préparation</option>
+              <option value="en_cours">En cours</option>
+              <option value="termine">Terminé</option>
+            </select>
+          </div>
+        </div>
+        <div class="field"><label class="label">Lieu</label><input class="input" id="project-location" /></div>
+        <div class="field"><label class="label">Description</label><textarea class="textarea" id="project-desc"></textarea></div>
+        <div class="field">
+          <label class="label">Matériel associé</label>
+          <div id="project-eq-list" style="margin-bottom:8px"></div>
+          <div class="row">
+            <select class="select" id="proj-eq-select"></select>
+            <input class="input" style="max-width:80px" type="number" min="1" value="1" id="proj-eq-qty" />
+            <button type="button" class="btn btn-secondary" id="btn-add-proj-eq">Ajouter</button>
+          </div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-primary" type="submit">Enregistrer</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase compat + PDF -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/app.js"></script>
+</body>
 </html>

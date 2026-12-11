@@ -1,162 +1,24 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function userDoc() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isAdmin() { return signedIn() && userDoc().role == 'admin'; }
+    function isActive() { return signedIn() && userDoc().active != false; }
 
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    function userDoc() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
-    }
-
-    function isActive() {
-      return isSignedIn() && userDoc().active == true;
-    }
-
-    function isAdmin() {
-      return isActive() && userDoc().role == 'admin';
-    }
-
-    function hasPerm(perm) {
-      return isAdmin() || (isActive() && userDoc().permissions[perm] == true);
-    }
-
-    function isMember(memberIds) {
-      return isSignedIn() && request.auth.uid in memberIds;
-    }
-
-    // Users
-    match /users/{userId} {
-      allow read: if isActive() && (request.auth.uid == userId || hasPerm('users.view'));
-      allow create: if isAdmin();
-      allow update: if isAdmin() || (isActive() && request.auth.uid == userId
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'permissions', 'active', 'username', 'email']));
-      allow delete: if isAdmin();
-    }
-
-    // Username mapping (read only for signed-in to allow login lookup; prefer Cloud Function in production)
-    match /usernames/{usernameId} {
-      allow read: if true; // required for login before auth — protect with App Check + rate limit in production
+    match /usernames/{username} {
+      allow read: if true;
       allow write: if isAdmin();
     }
-
-    // Projects
-    match /projects/{projectId} {
-      allow read: if hasPerm('projects.view');
-      allow create: if hasPerm('projects.create');
-      allow update: if hasPerm('projects.edit');
-      allow delete: if hasPerm('projects.delete');
-    }
-
-    // Clients
-    match /clients/{clientId} {
-      allow read: if hasPerm('clients.view');
-      allow create: if hasPerm('clients.create');
-      allow update: if hasPerm('clients.edit');
-      allow delete: if hasPerm('clients.delete');
-    }
-
-    // Equipment
-    match /equipment/{equipmentId} {
-      allow read: if hasPerm('equipment.view');
-      allow create: if hasPerm('equipment.create');
-      allow update: if hasPerm('equipment.edit');
-      allow delete: if hasPerm('equipment.delete');
-    }
-
-    // Equipment movements
-    match /equipment_movements/{movementId} {
-      allow read: if hasPerm('equipment.view') || hasPerm('equipment.checkout');
-      allow create, update: if hasPerm('equipment.checkout') || hasPerm('equipment.return');
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if isAdmin() || request.auth.uid == uid;
+      allow update: if isAdmin() || (request.auth.uid == uid && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role','active','permissions']));
       allow delete: if isAdmin();
     }
-
-    // Requests
-    match /requests/{requestId} {
-      allow read: if hasPerm('requests.view');
-      allow create: if isActive() || true; // public form can write via Cloud Function preferred
-      allow update: if hasPerm('requests.manage');
-      allow delete: if hasPerm('requests.manage');
-    }
-
-    // Events / Calendar
-    match /events/{eventId} {
-      allow read: if hasPerm('calendar.view');
-      allow create, update: if hasPerm('calendar.edit');
-      allow delete: if hasPerm('calendar.edit');
-    }
-
-    // Documents metadata
-    match /documents/{docId} {
-      allow read: if hasPerm('documents.view');
-      allow create: if hasPerm('documents.upload');
-      allow update: if hasPerm('documents.upload');
-      allow delete: if hasPerm('documents.delete');
-    }
-
-    // Transactions / Finance
-    match /transactions/{txId} {
-      allow read: if hasPerm('finance.view');
-      allow create, update: if hasPerm('finance.edit');
-      allow delete: if hasPerm('finance.edit') && isAdmin();
-    }
-
-    // Tasks
-    match /tasks/{taskId} {
-      allow read: if hasPerm('tasks.view');
-      allow create, update: if hasPerm('tasks.manage') || (isActive() && request.resource.data.assigneeId == request.auth.uid);
-      allow delete: if hasPerm('tasks.manage');
-    }
-
-    // Providers
-    match /providers/{providerId} {
+    match /{collection}/{docId} {
       allow read: if isActive();
-      allow write: if hasPerm('users.manage') || isAdmin();
-    }
-
-    // Notifications
-    match /notifications/{notifId} {
-      allow read, update: if isActive() && resource.data.userId == request.auth.uid;
-      allow create: if isActive();
-      allow delete: if isActive() && resource.data.userId == request.auth.uid;
-    }
-
-    // Conversations
-    match /conversations/{convId} {
-      allow read: if isActive() && (
-        resource.data.type == 'public' ||
-        request.auth.uid in resource.data.memberIds
-      );
-      allow create: if isActive() && hasPerm('messages.view');
-      allow update: if isActive() && (
-        request.auth.uid in resource.data.adminIds ||
-        request.auth.uid in resource.data.memberIds ||
-        hasPerm('messages.admin')
-      );
-      allow delete: if isAdmin() || (isActive() && request.auth.uid in resource.data.adminIds);
-
-      match /messages/{messageId} {
-        allow read: if isActive() && (
-          get(/databases/$(database)/documents/conversations/$(convId)).data.type == 'public' ||
-          request.auth.uid in get(/databases/$(database)/documents/conversations/$(convId)).data.memberIds
-        );
-        allow create: if isActive() && (
-          get(/databases/$(database)/documents/conversations/$(convId)).data.type == 'public' ||
-          request.auth.uid in get(/databases/$(database)/documents/conversations/$(convId)).data.memberIds
-        ) && request.resource.data.senderId == request.auth.uid;
-        allow update: if isActive() && resource.data.senderId == request.auth.uid;
-        allow delete: if isActive() && (
-          resource.data.senderId == request.auth.uid ||
-          hasPerm('messages.admin')
-        );
-      }
-    }
-
-    // Activity logs
-    match /activity_logs/{logId} {
-      allow read: if isAdmin();
-      allow create: if isActive();
+      allow write: if isActive();
     }
   }
 }
