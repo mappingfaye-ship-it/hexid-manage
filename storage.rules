@@ -1,0 +1,55 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isActive() {
+      return isSignedIn() && userDoc().active == true;
+    }
+
+    function isAdmin() {
+      return isActive() && userDoc().role == 'admin';
+    }
+
+    function hasPerm(perm) {
+      return isAdmin() || (isActive() && userDoc().permissions[perm] == true);
+    }
+
+    // Profile photos
+    match /users/{userId}/{allPaths=**} {
+      allow read: if isActive();
+      allow write: if isActive() && request.auth.uid == userId
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    // Project & document files
+    match /documents/{allPaths=**} {
+      allow read: if hasPerm('documents.view');
+      allow write: if hasPerm('documents.upload')
+        && request.resource.size < 50 * 1024 * 1024;
+    }
+
+    // Equipment photos
+    match /equipment/{allPaths=**} {
+      allow read: if hasPerm('equipment.view');
+      allow write: if hasPerm('equipment.edit')
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    // Chat attachments
+    match /chat/{conversationId}/{allPaths=**} {
+      allow read: if isActive();
+      allow write: if isActive()
+        && request.resource.size < 25 * 1024 * 1024;
+    }
+  }
+}

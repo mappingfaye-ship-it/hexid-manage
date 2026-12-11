@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+@layer base {
+  * {
+    @apply border-hexid-border;
+  }
+  html {
+    @apply antialiased;
+  }
+  body {
+    @apply bg-hexid-bg text-hexid-text font-sans;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hexid-accent disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-hexid-sidebar text-white hover:bg-hexid-accent;
+  }
+  .btn-secondary {
+    @apply btn bg-white border border-hexid-border text-hexid-text hover:bg-hexid-bg;
+  }
+  .btn-ghost {
+    @apply btn hover:bg-hexid-bg text-hexid-muted hover:text-hexid-text;
+  }
+  .btn-danger {
+    @apply btn bg-hexid-danger text-white hover:bg-red-800;
+  }
+  .input {
+    @apply flex h-10 w-full rounded-md border border-hexid-border bg-white px-3 py-2 text-sm placeholder:text-hexid-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hexid-accent disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .card {
+    @apply rounded-lg border border-hexid-border bg-hexid-card shadow-card;
+  }
+  .label {
+    @apply text-sm font-medium text-hexid-text;
+  }
+}
