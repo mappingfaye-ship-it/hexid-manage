@@ -2,12 +2,10 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 
-// Pour GitHub Pages en sous-dossier : définir VITE_BASE=/hexid-manage/
-// ou modifier la valeur ci-dessous avant le build.
-const base = process.env.VITE_BASE || './'
-
+// URL: https://mappingfaye-ship-it.github.io/hexid-manage/
+// Le base DOIT correspondre au nom du repo GitHub Pages.
 export default defineConfig({
-  base,
+  base: '/hexid-manage/',
   plugins: [react()],
   resolve: {
     alias: {

@@ -81,8 +81,8 @@ function AppRoutes() {
 }
 
 export default function App() {
-  const raw = import.meta.env.BASE_URL || '/';
-  const basename = raw === './' ? '' : raw.replace(/\/$/, '');
+  // Doit correspondre à vite.config base (sans slash final)
+  const basename = (import.meta.env.BASE_URL || '/hexid-manage/').replace(/\/$/, '') || '/hexid-manage';
   return (
     <BrowserRouter basename={basename}>
       <AuthProvider>

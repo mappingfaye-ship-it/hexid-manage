@@ -26,9 +26,13 @@ export function TopBar() {
           <Bell size={18} strokeWidth={1.75} />
         </Link>
         <div className="hidden sm:flex items-center gap-2 ml-2 pl-3 border-l border-hexid-border">
-          <div className="w-8 h-8 rounded-full bg-hexid-sidebar text-white flex items-center justify-center text-xs font-medium">
-            {(user?.displayName || user?.username || 'U').slice(0, 2).toUpperCase()}
-          </div>
+          {user?.photoURL ? (
+            <img src={user.photoURL} alt="" className="w-8 h-8 rounded-full object-cover" />
+          ) : (
+            <div className="w-8 h-8 rounded-full bg-hexid-sidebar text-white flex items-center justify-center text-xs font-medium">
+              {(user?.displayName || user?.username || 'U').slice(0, 2).toUpperCase()}
+            </div>
+          )}
           <div className="text-sm">
             <div className="font-medium leading-tight">{user?.displayName}</div>
             <div className="text-[11px] text-hexid-muted capitalize">{user?.role}</div>
