@@ -1,8 +1,6 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
-import { getStorage } from 'firebase/storage';
-import { getAnalytics, isSupported } from 'firebase/analytics';
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || 'AIzaSy5DGuGVjYc8f5iqDgBcJQ3mYP96jhf_W8',
@@ -18,22 +16,14 @@ const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
 
 export const auth = getAuth(app);
 export const db = getFirestore(app);
-export const storage = getStorage(app);
 
 /**
- * Secondary Firebase app used ONLY to create new Auth users
- * without signing out the current admin (Spark-compatible, no Cloud Functions).
+ * Secondary Firebase app — create Auth users without signing out the admin.
+ * Spark-compatible (no Cloud Functions).
  */
 const secondaryApp =
   getApps().find((a) => a.name === 'Secondary') ||
   initializeApp(firebaseConfig, 'Secondary');
 export const secondaryAuth = getAuth(secondaryApp);
 
-let analytics: ReturnType<typeof getAnalytics> | null = null;
-if (typeof window !== 'undefined') {
-  isSupported().then((yes) => {
-    if (yes) analytics = getAnalytics(app);
-  });
-}
-
-export { app, analytics, firebaseConfig };
+export { app, firebaseConfig };

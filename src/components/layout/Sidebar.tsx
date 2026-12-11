@@ -13,6 +13,7 @@ import {
   ListChecks,
   Settings,
   Shield,
+  Scale,
   MessagesSquare,
   Bell,
   UserRound,
@@ -37,8 +38,10 @@ const navItems = [
   { to: '/team', icon: Users, label: 'Équipe', perm: 'users.view' },
   { to: '/tasks', icon: ListChecks, label: 'Tâches', perm: 'tasks.view' },
   { to: '/messages', icon: MessagesSquare, label: 'Messagerie', perm: 'messages.view' },
-  { to: '/admin', icon: Shield, label: 'Administration', perm: 'users.manage' },
+  { to: '/admin', icon: Shield,
+  Scale, label: 'Administration', perm: 'users.manage' },
   { to: '/settings', icon: Settings, label: 'Paramètres', perm: 'settings.manage' },
+  { to: '/legal', icon: Scale, label: 'Mentions légales', perm: null },
 ];
 
 export function Sidebar() {

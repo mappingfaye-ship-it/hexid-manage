@@ -2,198 +2,156 @@
 
 **Donnons vie à vos façades.**
 
-Application web professionnelle de gestion d’événementiel / mapping pour l’équipe HEXID.
+Application de gestion interne HEXID — **plan Firebase Spark (gratuit)**, **sans Firebase Storage**, **sans Cloud Functions**.
 
-**100 % compatible plan gratuit Firebase Spark** — aucune Cloud Function requise.
+Prêt à pousser sur **GitHub** et à publier sur **GitHub Pages**.
+
+---
 
 ## Stack
 
 - React + TypeScript + Vite
-- Tailwind CSS
-- Lucide React
-- Firebase Authentication (Email/Password + login par identifiant)
-- Cloud Firestore
-- Firebase Storage
-- Firebase Hosting
+- Tailwind CSS + Lucide React
+- Firebase Auth + Firestore uniquement
 - FullCalendar
+- Compatible Spark
 
-## Installation
+---
+
+## Installation locale
 
 ```bash
+git clone <ton-repo>
 cd hexid-mapping
 cp .env.example .env
 npm install
 npm run dev
 ```
 
-Ouvrez http://localhost:5173
+Ouvre http://localhost:5173
 
-## Configuration Firebase (plan gratuit Spark)
+---
 
-### 1. Activer Authentication
+## Configuration Firebase (Spark)
 
-Console Firebase → Authentication → Sign-in method → **Email/Password** → Activer.
+1. **Authentication** → Email/Password activé  
+2. **Firestore** créé  
+3. Coller `firestore.rules` → Publish  
+4. **Pas besoin de Storage**  
+5. **Pas besoin de Cloud Functions**
 
-### 2. Règles Firestore
+### Premier admin (manuel, une seule fois)
 
-Console → Firestore → Règles → coller le contenu de `firestore.rules` → Publier.
+1. Authentication → Add user (email + mot de passe) → copier l’**UID**
+2. Firestore → collection `users`, document ID = **UID** :
 
-### 3. Règles Storage
+```
+uid (string)         = même UID
+username (string)    = ethan.morgado
+email (string)       = ton email
+displayName (string) = Ethan Morgado
+role (string)        = admin
+permissions (map)    = {}
+active (boolean)     = true
+createdAt (string)   = 2026-12-11T00:00:00.000Z
+```
 
-Console → Storage → Règles → coller le contenu de `storage.rules` → Publier.
+3. Collection `usernames`, document ID = `ethan.morgado` :
 
-### 4. Index (recommandé)
+```
+username (string) = ethan.morgado
+email (string)    = ton email
+uid (string)      = même UID
+```
+
+4. Connexion app : identifiant `ethan.morgado` + mot de passe
+
+Les comptes suivants se créent dans **Administration** (instance Auth secondaire, sans Cloud Function).
+
+---
+
+## Déploiement GitHub Pages
+
+### Option A — sous-dossier (ex. `username.github.io/hexid-manage/`)
 
 ```bash
-firebase deploy --only firestore:indexes
+# Dans vite.config, base est géré par :
+npm run build:gh
 ```
 
-Ou créer les index demandés quand la console affiche un lien d’erreur.
-
----
-
-## Premier administrateur (bootstrap unique)
-
-Tant qu’aucun compte n’existe, créez le premier admin **manuellement** :
-
-### Étape A — Authentication
-
-1. Authentication → Users → **Add user**
-2. Email : `ethan@votredomaine.com`
-3. Mot de passe : (choisissez-en un)
-4. Notez l’**UID** généré
-
-### Étape B — Document `users/{UID}`
-
-Dans Firestore, collection `users`, document ID = l’UID :
+Cela utilise `VITE_BASE=/hexid-manage/`.  
+Si ton repo s’appelle autrement, modifie le script dans `package.json` :
 
 ```json
-{
-  "uid": "COLLER_LUID_ICI",
-  "username": "ethan.morgado",
-  "email": "ethan@votredomaine.com",
-  "displayName": "Ethan Morgado",
-  "firstName": "Ethan",
-  "lastName": "Morgado",
-  "role": "admin",
-  "permissions": {},
-  "active": true,
-  "createdAt": "2026-12-11T00:00:00.000Z"
-}
+"build:gh": "tsc -b && VITE_BASE=/NOM-DU-REPO/ vite build"
 ```
 
-> Le rôle `admin` donne automatiquement tous les droits dans l’application.
+Puis publie le contenu du dossier `dist/` sur la branche `gh-pages` (ou via GitHub Actions / Settings → Pages → Deploy from branch / folder).
 
-### Étape C — Document `usernames/ethan.morgado`
-
-```json
-{
-  "username": "ethan.morgado",
-  "email": "ethan@votredomaine.com",
-  "uid": "COLLER_LUID_ICI"
-}
-```
-
-### Étape D — Connexion
-
-Connectez-vous dans l’app avec :
-- **Identifiant** : `ethan.morgado`
-- **Mot de passe** : celui choisi à l’étape A
-
----
-
-## Créer les comptes suivants (depuis l’app)
-
-Une fois connecté en admin :
-
-1. Menu **Administration**
-2. Bouton **Créer un compte**
-3. Remplir identifiant, email, mot de passe, rôle
-4. Valider
-
-Le système utilise une **instance Firebase secondaire** pour créer le compte Auth **sans vous déconnecter**. Aucune Cloud Function n’est nécessaire → compatible Spark.
-
-Vous pouvez ensuite :
-- Changer le rôle d’un membre
-- Suspendre / réactiver un compte
-
----
-
-## Salon #general (messagerie)
-
-Dans Firestore, collection `conversations`, créez un document :
-
-```json
-{
-  "type": "public",
-  "name": "#general",
-  "description": "Salon général HEXID",
-  "memberIds": [],
-  "adminIds": ["VOTRE_UID_ADMIN"],
-  "createdAt": "2026-12-11T00:00:00.000Z",
-  "updatedAt": "2026-12-11T00:00:00.000Z",
-  "createdBy": "VOTRE_UID_ADMIN"
-}
-```
-
-Les messages sont dans la sous-collection `messages`.
-
----
-
-## Déploiement Hosting
+### Option B — domaine racine (user site ou custom domain)
 
 ```bash
 npm run build
-firebase deploy --only hosting
 ```
 
-(Sur Spark, Hosting est disponible dans les limites gratuites.)
+(`base` = `./` par défaut)
+
+### SPA (routes React)
+
+Le fichier `public/404.html` redirige vers `index.html` pour que les routes `/projects`, `/admin`, etc. fonctionnent sur GitHub Pages.
+
+### Domaines autorisés Auth
+
+Firebase Console → Authentication → Settings → Authorized domains :
+
+- `localhost`
+- `ton-username.github.io`
 
 ---
 
-## Quotas gratuits Spark (rappel)
+## Modules
 
-| Service | Quota gratuit approximatif |
-|---------|----------------------------|
-| Firestore lectures | 50 000 / jour |
-| Firestore écritures | 20 000 / jour |
-| Firestore stockage | 1 Go |
-| Authentication | 50 000 utilisateurs actifs / mois |
-| Hosting | 10 Go stockage, transfert limité |
-
-Pour une équipe de quelques personnes, ces quotas sont largement suffisants.
+| Module | Spark |
+|--------|-------|
+| Login username | ✅ |
+| Dashboard | ✅ |
+| Projets | ✅ |
+| Matériel | ✅ |
+| Clients | ✅ |
+| Demandes | ✅ |
+| Calendrier | ✅ |
+| Messagerie | ✅ |
+| Tâches | ✅ |
+| Équipe | ✅ |
+| Administration (création comptes) | ✅ |
+| Finances (protégé) | ✅ structure |
+| Documents | ✅ sans Storage (liens externes) |
+| Mentions légales | ✅ (MadMapper, IA, SACEM…) |
 
 ---
 
-## Structure du projet
+## Mentions légales
+
+Page **Mentions légales** dans le menu : MadMapper (licences / factures), outils d’IA, SACEM, open source, données personnelles.  
+À compléter avec raison sociale, SIRET, adresse.
+
+---
+
+## Structure
 
 ```
 hexid-mapping/
+├── public/404.html          # SPA GitHub Pages
 ├── src/
-│   ├── components/layout/     # Sidebar, TopBar…
-│   ├── pages/                 # Dashboard, Projets, Matériel, Admin…
-│   ├── services/firebase/     # config (app principale + instance secondaire)
-│   ├── contexts/AuthContext   # login par username
-│   └── types/
+│   ├── pages/Legal/         # Mentions légales
+│   ├── pages/Administration # Création comptes Spark
+│   ├── services/firebase/   # Auth + Firestore (pas de Storage)
+│   └── ...
 ├── firestore.rules
-├── storage.rules
-├── firestore.indexes.json
-├── firebase.json
-└── .env.example
+├── .env.example
+└── README.md
 ```
 
-Le dossier `functions/` peut être ignoré : il n’est **pas requis** sur Spark.
-
 ---
 
-## Sécurité
-
-- Permissions vérifiées dans les **règles Firestore** (pas seulement dans l’UI)
-- Conversations privées accessibles uniquement aux membres
-- Finances, documents et admin protégés
-- Mots de passe **jamais** stockés dans Firestore
-- Création de comptes réservée aux admins (côté client + règles)
-
----
-
-HEXID Mapping — compatible plan gratuit Firebase.
+HEXID Mapping — Spark · GitHub-ready · sans Storage.

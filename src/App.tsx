@@ -17,6 +17,7 @@ import { TeamPage } from '@/pages/Team/TeamPage';
 import { MovementsPage } from '@/pages/Equipment/MovementsPage';
 import { SettingsPage } from '@/pages/Settings/SettingsPage';
 import { AdministrationPage } from '@/pages/Administration/AdministrationPage';
+import { LegalPage } from '@/pages/Legal/LegalPage';
 import { Loader2 } from 'lucide-react';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -71,6 +72,7 @@ function AppRoutes() {
         <Route path="team" element={<TeamPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="admin" element={<AdministrationPage />} />
+        <Route path="legal" element={<LegalPage />} />
         <Route path="profile" element={<SettingsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
@@ -79,8 +81,10 @@ function AppRoutes() {
 }
 
 export default function App() {
+  const raw = import.meta.env.BASE_URL || '/';
+  const basename = raw === './' ? '' : raw.replace(/\/$/, '');
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={basename}>
       <AuthProvider>
         <AppRoutes />
       </AuthProvider>
